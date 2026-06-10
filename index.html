@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0915" />
+  <title>🎃 Pumpkin Brawl</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     TOAST NOTIFICATION
+══════════════════════════════════════════════════════ -->
+<div class="toast" id="toast">
+  <span id="toastIcon">🎃</span>
+  <span id="toastText"></span>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     MODAL — DÉTAIL BRAWLER
+══════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalBrawler" onclick="closeModal()">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+
+    <div class="modal-hero">
+      <div class="modal-portrait" id="modalPortrait"></div>
+      <div class="modal-info-block">
+        <div class="modal-name"    id="modalName"></div>
+        <div class="modal-rarity-chip" id="modalRarityChip"></div>
+        <div class="modal-level"   id="modalLvl"></div>
+        <div class="modal-super"   id="modalSuper"></div>
+      </div>
+    </div>
+
+    <div class="modal-stat-block">
+      <div class="modal-stat-row">
+        <span class="modal-stat-lbl">❤️ PV</span>
+        <div class="modal-stat-bar"><div class="modal-stat-fill" id="mBarHp"  style="background:var(--green);"></div></div>
+        <span class="modal-stat-val" id="mValHp"></span>
+      </div>
+      <div class="modal-stat-row">
+        <span class="modal-stat-lbl">⚔️ ATK</span>
+        <div class="modal-stat-bar"><div class="modal-stat-fill" id="mBarAtk" style="background:var(--red2);"></div></div>
+        <span class="modal-stat-val" id="mValAtk"></span>
+      </div>
+      <div class="modal-stat-row">
+        <span class="modal-stat-lbl">💨 VIT</span>
+        <div class="modal-stat-bar"><div class="modal-stat-fill" id="mBarSpd" style="background:var(--cyan);"></div></div>
+        <span class="modal-stat-val" id="mValSpd"></span>
+      </div>
+    </div>
+
+    <div class="modal-upgrade" id="modalUpgradeBlock">
+      <div class="modal-upgrade-info">
+        <div class="modal-upgrade-title" id="modalUpgradeTitle">Améliorer</div>
+        <div class="modal-upgrade-desc">+20% PV & ATK à chaque niveau</div>
+      </div>
+      <button class="btn-upgrade" id="modalUpgradeBtn" onclick="doUpgrade()">▲ UP</button>
+    </div>
+
+    <button class="btn-main" onclick="closeModal()" style="margin-top:4px;">
+      ✅ Fermer
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     ÉCRAN 1 — INTRO & PSEUDO
+══════════════════════════════════════════════════════ -->
+<div class="screen active" id="screen-intro">
+  <div class="bg-particles" id="bgParticles"></div>
+
+  <div class="intro-logo-wrap" style="margin-top:40px;">
+    <span class="intro-pumpkin">🎃</span>
+    <div class="intro-title">PUMPKIN<br>BRAWL</div>
+    <div class="intro-sub">Arena Battle</div>
+  </div>
+
+  <div class="intro-card" style="margin-top:28px;">
+    <div>
+      <div class="intro-label">Choisis ton avatar</div>
+      <div class="avatar-row" style="margin-top:10px;" id="avatarRow">
+        <!-- généré par JS -->
+      </div>
+    </div>
+
+    <div>
+      <div class="intro-label">Ton pseudo</div>
+      <div class="intro-input-wrap" style="margin-top:8px;">
+        <span class="intro-input-icon">🎮</span>
+        <input class="intro-input" id="pseudoInput"
+               type="text" placeholder="BrawlerXZ" maxlength="14"
+               autocomplete="off" spellcheck="false" />
+      </div>
+    </div>
+
+    <button class="btn-main" id="btnPlay" onclick="goToLobby()">
+      ⚡ JOUER !
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     ÉCRAN 2 — LOBBY
+══════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-lobby">
+  <div class="bg-particles" id="bgParticles2"></div>
+
+  <div class="lobby-header" style="width:100%;max-width:520px;padding:26px 0 0;">
+    <div class="lobby-player-tag">
+      <div class="lobby-player-avatar" id="lobbyAvatar">🦊</div>
+      <div>
+        <div class="lobby-player-name" id="lobbyName">BrawlerXZ</div>
+        <div class="lobby-player-level" id="lobbyLevel">ROOKIE • LVL 1</div>
+      </div>
+    </div>
+    <button class="back-btn" onclick="goToIntro()">← Changer</button>
+  </div>
+
+  <div class="lobby-resources">
+    <div class="res-chip pumpkins">🎃 <span id="lobbyPumpkins">0</span></div>
+    <div class="res-chip coins">🪙 <span id="lobbyCoins">0</span></div>
+  </div>
+
+  <div class="lobby-title" style="margin-top:28px;">MODE DE JEU</div>
+  <div class="lobby-subtitle">Comment veux-tu brawler ?</div>
+
+  <div class="lobby-cards">
+
+    <!-- BOTS — disponible -->
+    <div class="lobby-card bots" onclick="goToModes()">
+      <div class="lobby-card-glow"></div>
+      <div class="lobby-card-icon">🤖</div>
+      <div class="lobby-card-title">VS BOTS</div>
+      <div class="lobby-card-desc">Affronte des bots intelligents sur la carte</div>
+      <button class="btn-main" style="padding:10px 18px;font-size:0.85rem;margin-top:4px;">
+        🎮 JOUER
+      </button>
+    </div>
+
+    <!-- AMIS — bientôt -->
+    <div class="lobby-card friends">
+      <div class="lobby-card-glow"></div>
+      <div class="lobby-card-icon">👥</div>
+      <div class="lobby-card-title">VS AMIS</div>
+      <div class="lobby-card-desc">Invitez vos amis pour des parties en ligne</div>
+      <div class="soon-badge">🔒 Bientôt disponible</div>
+    </div>
+
+  </div>
+
+  <!-- Mini nav -->
+  <div style="position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(11,9,21,0.96);border-top:1.5px solid rgba(255,255,255,0.08);backdrop-filter:blur(20px);z-index:100;padding-bottom:env(safe-area-inset-bottom);">
+    <div class="nav-tab active"   onclick="lobbyNav('play',this)">    <span class="nav-tab-icon">⚔️</span>Jouer</div>
+    <div class="nav-tab"          onclick="lobbyNav('collection',this)"><span class="nav-tab-icon">🏆</span>Collection</div>
+    <div class="nav-tab"          onclick="lobbyNav('ranking',this)">  <span class="nav-tab-icon">📊</span>Classement</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     ÉCRAN 3 — SÉLECTION DU MODE
+══════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-modes">
+  <div class="modes-header" style="width:100%;max-width:520px;">
+    <button class="back-btn" onclick="showScreen('screen-lobby')">← Retour</button>
+    <div class="modes-title-block">
+      <div class="modes-big-title">MODES</div>
+      <div class="modes-big-sub">Choisis ta bataille</div>
+    </div>
+    <div style="width:80px;"></div>
+  </div>
+
+  <div class="modes-section-label">🎮 Sélectionne un mode</div>
+
+  <div class="modes-grid">
+
+    <div class="mode-tile showdown" onclick="selectMode('showdown')">
+      <div class="mode-tile-glow"></div>
+      <div class="mode-tile-icon">💀</div>
+      <div class="mode-tile-name">SHOWDOWN</div>
+      <div class="mode-tile-desc">Dernier survivant ! Élimine tout le monde.</div>
+      <div class="mode-tile-players">👤 10 joueurs</div>
+    </div>
+
+    <div class="mode-tile brawl" onclick="selectMode('brawl')">
+      <div class="mode-tile-glow"></div>
+      <div class="mode-tile-icon">🔥</div>
+      <div class="mode-tile-name">FREE BRAWL</div>
+      <div class="mode-tile-desc">Max d'éliminations avant la fin du temps.</div>
+      <div class="mode-tile-players">👤 8 joueurs</div>
+    </div>
+
+    <div class="mode-tile gems" onclick="selectMode('gems')">
+      <div class="mode-tile-glow"></div>
+      <div class="mode-tile-icon">💎</div>
+      <div class="mode-tile-name">GEM GRAB</div>
+      <div class="mode-tile-desc">Collecte 10 gemmes et survive.</div>
+      <div class="mode-tile-players">👤 6 joueurs</div>
+    </div>
+
+    <div class="mode-tile ball" onclick="selectMode('ball')">
+      <div class="mode-tile-glow"></div>
+      <div class="mode-tile-icon">⚽</div>
+      <div class="mode-tile-name">BRAWL BALL</div>
+      <div class="mode-tile-desc">Marque 2 buts dans le camp adverse.</div>
+      <div class="mode-tile-players">👤 6 joueurs</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     ÉCRAN 4 — SÉLECTION BRAWLER
+══════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-brawler">
+  <div class="brawler-sel-header" style="width:100%;max-width:520px;">
+    <button class="back-btn" onclick="showScreen('screen-modes')">← Modes</button>
+    <div class="brawler-sel-title" id="bselModeTitle">SHOWDOWN</div>
+    <div style="width:80px;"></div>
+  </div>
+
+  <div class="brawler-sel-grid" id="bselGrid">
+    <!-- généré par JS -->
+  </div>
+
+  <!-- Panel info brawler sélectionné -->
+  <div class="bsel-info-panel" id="bselInfoPanel">
+    <div class="bsel-info-portrait" id="bselPortrait">🦊</div>
+    <div class="bsel-info-right">
+      <div class="bsel-info-name" id="bselName">Shelly</div>
+      <div class="bsel-info-super" id="bselSuper">🔮 Super : Tir de fusil géant</div>
+      <div class="mini-stat-row">
+        <span class="mini-stat-label">❤️</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" id="bselBarHp" style="background:var(--green);"></div></div>
+        <span class="mini-stat-val" id="bselValHp">3000</span>
+      </div>
+      <div class="mini-stat-row">
+        <span class="mini-stat-label">⚔️</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" id="bselBarAtk" style="background:var(--red2);"></div></div>
+        <span class="mini-stat-val" id="bselValAtk">680</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-launch" id="btnLaunch" onclick="launchGame()">
+    🚀 LANCER LA PARTIE
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     ÉCRAN 5 — JEU
+══════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-game">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- HUD -->
+  <div class="hud">
+    <!-- Gauche : santé + munitions -->
+    <div class="hud-panel hud-left-panel">
+      <div class="hud-health-label">❤️ VIE</div>
+      <div class="hud-health-bar">
+        <div class="hud-health-fill" id="hudHpFill" style="width:100%;"></div>
+      </div>
+      <div class="hud-health-num" id="hudHpNum">3000 / 3000</div>
+      <div class="hud-ammo-row" id="hudAmmoRow"></div>
+    </div>
+
+    <!-- Centre : timer + vivants -->
+    <div class="hud-timer-wrap">
+      <div class="hud-timer" id="hudTimer">2:00</div>
+      <div class="hud-alive" id="hudAlive">👤 10 en vie</div>
+    </div>
+
+    <!-- Droite : kills + super -->
+    <div class="hud-panel hud-right">
+      <div class="hud-kills-panel">
+        <div class="hud-kills-label">💀 KILLS</div>
+        <div class="hud-kills-val" id="hudKills">0</div>
+      </div>
+      <div style="margin-top:6px;">
+        <div class="hud-super-label">🔮 SUPER</div>
+        <div class="hud-super-bar">
+          <div class="hud-super-fill" id="hudSuperFill" style="width:0%;"></div>
+        </div>
+        <div class="hud-super-val" id="hudSuperVal">0 / 10</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kill feed -->
+  <div class="kill-feed" id="killFeed"></div>
+
+  <!-- Tag joueur (visible sous HUD) -->
+  <div class="player-game-tag" id="playerTag"></div>
+
+  <!-- Joystick -->
+  <div class="joystick-zone" id="joystickZone">
+    <div class="joystick-base" id="joystickBase">
+      <div class="joystick-knob" id="joystickKnob"></div>
+    </div>
+  </div>
+
+  <!-- Boutons d'action -->
+  <div class="btn-super" id="btnSuper" onclick="triggerSuper()">
+    <div class="btn-super-icon">🔮</div>
+    SUPER
+  </div>
+  <div class="btn-attack" id="btnAttack" onclick="triggerAttack()">
+    <div class="btn-attack-icon">⚡</div>
+    ATK
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     ÉCRAN 6 — RÉSULTATS
+══════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-result">
+
+  <div class="result-podium" style="z-index:2;margin-top:40px;">
+    <div class="result-rank-badge" id="resultRankBadge">#1 sur 10</div>
+    <span class="result-emoji" id="resultEmoji">🏆</span>
+    <div class="result-big-title win" id="resultTitle">VICTOIRE</div>
+  </div>
+
+  <div class="result-cards" style="margin-top:22px;">
+    <div class="result-card">
+      <div class="result-card-icon">🎃</div>
+      <div class="result-card-val orange" id="resCardPumpkins">+0</div>
+      <div class="result-card-label">Citrouilles</div>
+    </div>
+    <div class="result-card">
+      <div class="result-card-icon">🪙</div>
+      <div class="result-card-val yellow" id="resCardCoins">+0</div>
+      <div class="result-card-label">Pièces</div>
+    </div>
+    <div class="result-card">
+      <div class="result-card-icon">💀</div>
+      <div class="result-card-val red" id="resCardKills">0</div>
+      <div class="result-card-label">Éliminations</div>
+    </div>
+  </div>
+
+  <div class="result-btns" style="margin-top:26px;">
+    <button class="btn-main" onclick="replayGame()">🔄 REJOUER</button>
+    <button class="btn-secondary" onclick="goHome()">🏠 Accueil</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     ÉCRAN 7 — CLASSEMENT
+══════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-ranking">
+  <div class="list-header">
+    <button class="back-btn" onclick="goHome()">← Retour</button>
+    <div class="list-title">🏆 Classement</div>
+    <div style="width:80px;"></div>
+  </div>
+  <div class="rank-list" id="rankList"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     ÉCRAN 8 — COLLECTION
+══════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-collection">
+  <div class="list-header">
+    <button class="back-btn" onclick="goHome()">← Retour</button>
+    <div class="list-title">🦸 Collection</div>
+    <div style="width:80px;"></div>
+  </div>
+  <div class="collection-grid" id="collectionGrid"></div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
